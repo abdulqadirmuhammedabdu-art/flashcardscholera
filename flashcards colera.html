@@ -1,0 +1,191 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cholera Outbreak Management Flash Cards</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .flip-card {
+      perspective: 1000px;
+    }
+    .flip-card-inner {
+      transition: transform 0.6s;
+      transform-style: preserve-3d;
+    }
+    .flip-card-front, .flip-card-back {
+      backface-visibility: hidden;
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1rem;
+    }
+    .flip-card-back {
+      transform: rotateY(180deg);
+    }
+    .flipped .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+  </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+  <div class="container mx-auto p-4">
+    <h1 class="text-3xl font-bold text-center mb-6">Cholera Outbreak Management Flash Cards</h1>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <!-- Flash Card 1 -->
+      <div class="flip-card w-full h-64 bg-white rounded-lg shadow-lg" onclick="this.classList.toggle('flipped')">
+        <div class="flip-card-inner relative w-full h-full">
+          <div class="flip-card-front bg-blue-500 text-white rounded-lg">
+            <p class="text-lg">What is the primary mode of cholera transmission, and what bacterium causes it? (Page 9)</p>
+          </div>
+          <div class="flip-card-back bg-green-500 text-white rounded-lg">
+            <p class="text-lg">Caused by <em>Vibrio cholerae</em> (O1 or O139). Transmitted via fecal-oral route, primarily through contaminated water or food.</p>
+          </div>
+        </div>
+      </div>
+      <!-- Flash Card 2 -->
+      <div class="flip-card w-full h-64 bg-white rounded-lg shadow-lg" onclick="this.classList.toggle('flipped')">
+        <div class="flip-card-inner relative w-full h-full">
+          <div class="flip-card-front bg-blue-500 text-white rounded-lg">
+            <p class="text-lg">Name three risk factors that favor cholera outbreaks in urban slums. (Page 12)</p>
+          </div>
+          <div class="flip-card-back bg-green-500 text-white rounded-lg">
+            <p class="text-lg">1. Poor access to safe water<br>2. Inadequate sanitation<br>3. High population density</p>
+          </div>
+        </div>
+      </div>
+      <!-- Flash Card 3 -->
+      <div class="flip-card w-full h-64 bg-white rounded-lg shadow-lg" onclick="this.classList.toggle('flipped')">
+        <div class="flip-card-inner relative w-full h-full">
+          <div class="flip-card-front bg-blue-500 text-white rounded-lg">
+            <p class="text-lg">What triggers a cholera alert, and what is the first step in an on-site investigation? (Pages 19, 21)</p>
+          </div>
+          <div class="flip-card-back bg-green-500 text-white rounded-lg">
+            <p class="text-lg">Trigger: 1 death or cluster of acute watery diarrhea cases. First step: Verify cases through clinical assessment and local data review.</p>
+          </div>
+        </div>
+      </div>
+      <!-- Flash Card 4 -->
+      <div class="flip-card w-full h-64 bg-white rounded-lg shadow-lg" onclick="this.classList.toggle('flipped')">
+        <div class="flip-card-inner relative w-full h-full">
+          <div class="flip-card-front bg-blue-500 text-white rounded-lg">
+            <p class="text-lg">Calculate the number of ORS sachets needed for 10,000 cholera cases (40% severe, 30% some, 30% no dehydration), including a 20% buffer stock. (Page 31)</p>
+          </div>
+          <div class="flip-card-back bg-green-500 text-white rounded-lg">
+            <p class="text-lg">Severe: 4,000 × 3 sachets = 12,000; Some/No: 6,000 × 0.5 sachets = 3,000. Total: 15,000 + 20% (3,000) = 18,000 sachets.</p>
+          </div>
+        </div>
+      </div>
+      <!-- Flash Card 5 -->
+      <div class="flip-card w-full h-64 bg-white rounded-lg shadow-lg" onclick="this.classList.toggle('flipped')">
+        <div class="flip-card-inner relative w-full h-full">
+          <div class="flip-card-front bg-blue-500 text-white rounded-lg">
+            <p class="text-lg">What is the target free residual chlorine (FRC) level for safe drinking water, and how often should it be tested? (Page 41)</p>
+          </div>
+          <div class="flip-card-back bg-green-500 text-white rounded-lg">
+            <p class="text-lg">Target FRC: 0.5–1 mg/L. Test at least twice daily at distribution points.</p>
+          </div>
+        </div>
+      </div>
+      <!-- Flash Card 6 -->
+      <div class="flip-card w-full h-64 bg-white rounded-lg shadow-lg" onclick="this.classList.toggle('flipped')">
+        <div class="flip-card-inner relative w-full h-full">
+          <div class="flip-card-front bg-blue-500 text-white rounded-lg">
+            <p class="text-lg">Describe the triage process in a Cholera Treatment Centre (CTC) and its purpose. (Page 133)</p>
+          </div>
+          <div class="flip-card-back bg-green-500 text-white rounded-lg">
+            <p class="text-lg">Assess dehydration (severe, some, none) to admit, treat, or refer patients. Purpose: Prioritize care, prevent cross-contamination.</p>
+          </div>
+        </div>
+      </div>
+      <!-- Flash Card 7 -->
+      <div class="flip-card w-full h-64 bg-white rounded-lg shadow-lg" onclick="this.classList.toggle('flipped')">
+        <div class="flip-card-inner relative w-full h-full">
+          <div class="flip-card-front bg-blue-500 text-white rounded-lg">
+            <p class="text-lg">What is the initial treatment for a 20 kg child with severe dehydration, and how is it administered? (Page 92)</p>
+          </div>
+          <div class="flip-card-back bg-green-500 text-white rounded-lg">
+            <p class="text-lg">20 mL/kg Ringer’s Lactate (400 mL) IV bolus over 15 minutes. Repeat up to 2 times if danger signs persist.</p>
+          </div>
+        </div>
+      </div>
+      <!-- Flash Card 8 -->
+      <div class="flip-card w-full h-64 bg-white rounded-lg shadow-lg" onclick="this.classList.toggle('flipped')">
+        <div class="flip-card-inner relative w-full h-full">
+          <div class="flip-card-front bg-blue-500 text-white rounded-lg">
+            <p class="text-lg">Why is oral cholera vaccine (OCV) considered a complementary measure, and what is a key logistical requirement? (Pages 51, 67)</p>
+          </div>
+          <div class="flip-card-back bg-green-500 text-white rounded-lg">
+            <p class="text-lg">Complements water/sanitation; doesn’t replace them. Requires cold chain (2–8°C).</p>
+          </div>
+        </div>
+      </div>
+      <!-- Flash Card 9 -->
+      <div class="flip-card w-full h-64 bg-white rounded-lg shadow-lg" onclick="this.classList.toggle('flipped')">
+        <div class="flip-card-inner relative w-full h-full">
+          <div class="flip-card-front bg-blue-500 text-white rounded-lg">
+            <p class="text-lg">What are two critical infection prevention and control (IPC) measures in a CTC, and when should handwashing occur? (Page 144)</p>
+          </div>
+          <div class="flip-card-back bg-green-500 text-white rounded-lg">
+            <p class="text-lg">1. Handwashing with soap/water<br>2. Proper PPE (scrubs, boots). Handwash: before/after patient contact, entering/exiting CTC.</p>
+          </div>
+        </div>
+      </div>
+      <!-- Flash Card 10 -->
+      <div class="flip-card w-full h-64 bg-white rounded-lg shadow-lg" onclick="this.classList.toggle('flipped')">
+        <div class="flip-card-inner relative w-full h-full">
+          <div class="flip-card-front bg-blue-500 text-white rounded-lg">
+            <p class="text-lg">How is the case fatality rate (CFR) calculated, and what does a CFR <1% indicate? (Page 160)</p>
+          </div>
+          <div class="flip-card-back bg-green-500 text-white rounded-lg">
+            <p class="text-lg">CFR = (# deaths ÷ # cases) × 100. CFR <1% indicates effective response, minimizing avoidable deaths.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
